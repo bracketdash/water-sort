@@ -117,9 +117,14 @@
 
   /** Where each tube stands. */
   function layout(count) {
-    const wide = boardEl.clientWidth, perRow = count <= 6 && wide < 500 ? count : count <= 9 && wide >= 500 ? count : Math.ceil(count / 2);
-    const rows = Math.ceil(count / perRow);
-    unit = Math.max(8, Math.min(wide >= 500 ? 54 : 44, (wide - 8) / (perRow * 1.34))); // (the width is 0 until the page is laid out)
+    const wide = boardEl.clientWidth, big = wide >= 500;
+    // It all has to fit the window's height, with the line below. (Playset scales the page up on big screens.)
+    const zoom = +getComputedStyle(boardEl).getPropertyValue("--ps-zoom") || 1;
+    const high = (innerHeight - boardEl.getBoundingClientRect().top - scrollY) / zoom - 52;
+    const fits = (rows) => Math.min(big ? 54 : 44, (wide - 8) / (Math.ceil(count / rows) * 1.34), high / (0.7 + rows * 5.58));
+    // One row or two, whichever leaves the tubes bigger. On a phone, one row only for a few.
+    const rows = big ? (fits(1) >= fits(2) ? 1 : 2) : count <= 6 ? 1 : 2, perRow = Math.ceil(count / rows);
+    unit = Math.max(wide ? 16 : 8, fits(rows)); // (the width is 0 until the page is laid out)
     const tall = unit * 0.92 * DEEP + unit * 0.55, line = tall + unit * 1.35, step = wide / perRow;
     spots = Array.from({ length: count }, (_, k) => {
       const row = Math.floor(k / perRow), inRow = Math.min(perRow, count - row * perRow);
@@ -408,6 +413,7 @@
     seenWide = boardEl.clientWidth;
     render();
   }).observe(boardEl);
+  addEventListener("resize", () => { if (boardEl.clientWidth >= 500) render(); });
 
   window.WaterSort = { get game() { return game; }, get path() { return path; }, start, best, pour, auto };
   think();
