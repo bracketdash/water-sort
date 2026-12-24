@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Water Sort</title>
+    <meta name="description" content="Pour the colors until each has a tube to itself: see the shortest way, put in a puzzle from another game, or watch it sort them." />
+    <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.css" />
+    <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
+    <link rel="stylesheet" href="styles.css?v=4eb6989b" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <a class="ps-home egg" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings" title="All Hatchlings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8c4.4 0 7.8 6.3 7.8 11.6a7.8 7.8 0 0 1-15.6 0C4.2 8.1 7.6 1.8 12 1.8z" /><path d="M4.4 11.8l3.4 2.7 2.7-3.3 3 3.3 2.7-3.3 3.4 2.6" /></svg>
+        </a>
+        <h1>Water Sort</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Water Sort</h2>
+            <p>Pour water from tube to tube until every color has a tube to itself.</p>
+            <ul>
+              <li>Tap a tube to pick it up, then the one to pour it into.</li>
+              <li>You can pour into an empty tube, or onto the same color, if there's room.</li>
+              <li>All of the color on top goes at once, or as much of it as fits.</li>
+            </ul>
+            <h3>Using this page</h3>
+            <ul>
+              <li>The dashed outlines and the blue button show the best pour. <b>Auto</b> keeps pouring until it's done.</li>
+              <li>The line under the tubes says how many more pours it takes, or that you've gone wrong and need to Undo.</li>
+              <li>Stuck on a puzzle somewhere else? <b>Enter your own</b> takes it: pick a color and tap a tube to fill it from the bottom up.</li>
+              <li>If some colors look alike to you, turn on <b>Letters on the colors</b>.</li>
+            </ul>
+            <h3>Tips</h3>
+            <ul>
+              <li>Empty tubes are precious. Fill one only when it frees up something you need.</li>
+              <li>Start with colors that are already near the top in several tubes.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <p class="ps-turn" id="status" aria-live="polite"></p>
+          <div class="board" id="board" role="group" aria-label="The tubes"><canvas id="water" aria-hidden="true"></canvas></div>
+          <p class="ps-hint ps-hint--board" id="hint"></p>
+        </div>
+        <div class="ps-pane side">
+          <div id="playing">
+            <div class="ps-row" id="doing">
+              <button type="button" class="ps-btn--primary" id="best"></button>
+              <button type="button" id="auto" title="Keep making the best pour"></button>
+            </div>
+            <div class="ps-row" id="tools">
+              <button type="button" id="undo">Undo</button>
+              <button type="button" id="restart">Start over</button>
+              <button type="button" id="new">New puzzle</button>
+            </div>
+            <div class="ps-segmented ps-segmented--block" id="colors" role="radiogroup" aria-label="How many colors">
+              <button type="button" role="radio" data-colors="4">4</button>
+              <button type="button" role="radio" data-colors="6">6</button>
+              <button type="button" role="radio" data-colors="8">8</button>
+              <button type="button" role="radio" data-colors="10">10</button>
+              <button type="button" role="radio" data-colors="12">12 colors</button>
+            </div>
+            <div class="ps-options">
+              <label>Letters on the colors <span class="ps-switch"><input type="checkbox" id="letters" /></span></label>
+              <label>Start another once it's sorted <span class="ps-switch"><input type="checkbox" id="again" /></span></label>
+            </div>
+            <p class="own"><button type="button" class="ps-btn--link" id="enter">Enter your own</button></p>
+          </div>
+          <div id="entry" hidden>
+            <div class="inks" id="inks" role="radiogroup" aria-label="Color to pour in"></div>
+            <div class="ps-options">
+              <div class="count-row">
+                <span id="tubes-label">Tubes</span>
+                <div class="ps-stepper" role="group" aria-labelledby="tubes-label">
+                  <button type="button" id="fewer" aria-label="Fewer tubes">−</button>
+                  <output id="tubes"></output>
+                  <button type="button" id="more" aria-label="More tubes">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="ps-row">
+              <button type="button" class="ps-btn--primary" id="entry-done">Done</button>
+              <button type="button" id="entry-cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ps-container app-foot">
+        <section class="built-with" aria-labelledby="built-with">
+          <h2 id="built-with">Built with</h2>
+          <div class="plugs">
+            <a class="plug" href="https://bracketdash.github.io/playset/">
+              <img src="https://bracketdash.github.io/hatchlings/images/playset.svg" alt="" width="56" height="56" loading="lazy" />
+              <span><b>Playset</b> The UI kit this puzzle wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
+            </a>
+          </div>
+        </section>
+        <footer class="ps-footer">
+          <p>This is open source. <a href="https://github.com/bracketdash/water-sort">See it on GitHub</a></p>
+        </footer>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.3/plugins/utils/playset-utils.js"></script>
+    <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
+    <script src="autoplay.js?v=c1dc20a0"></script>
+    <script src="water.js?v=d7acea69"></script>
+    <script src="app.js?v=25fcce62"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+/* Water Sort: only what's particular to this app.
+   The frame and colors come from Playset (playset.css). */
+
+.ps-turn { margin: 0 0 var(--ps-space-3); }
+[hidden] { display: none !important; }
+
+.board {
+  background: #26313e;
+  border-radius: 14px;
+  margin: 0 auto;
+  max-width: 720px;
+  overflow: hidden;
+  position: relative;
+}
+.board canvas { height: 100%; inset: 0; pointer-events: none; position: absolute; width: 100%; }
+
+/* The tubes are drawn on the canvas. These lie over them, to tap and to tab to. */
+.tube { background: none; border: 0; border-radius: 16px; box-shadow: none; min-height: 0; min-width: 0; padding: 0; position: absolute; transition: none; }
+.tube:hover, .tube:active { background: rgb(255 255 255 / 0.05); transform: none; }
+.tube:focus-visible { outline: 3px solid #ffd34d; outline-offset: -2px; }
+
+#best { min-width: 170px; }
+.autoplay { align-items: center; display: inline-flex; gap: 6px; }
+.autoplay svg { fill: currentColor; height: 16px; width: 16px; }
+.autoplay[aria-pressed="false"] .stop, .autoplay[aria-pressed="true"] .go { display: none; }
+#tools { flex-wrap: nowrap; }
+#tools > button { white-space: nowrap; }
+#colors { margin: var(--ps-space-3) 0; }
+#colors button { padding-inline: 4px; white-space: nowrap; }
+.own { margin: var(--ps-space-3) 0 0; text-align: center; }
+
+.inks { display: grid; gap: 7px; grid-template-columns: repeat(7, 1fr); margin: var(--ps-space-3) 0; }
+.inks button { background: var(--ink, transparent); min-height: 42px; min-width: 0; padding: 0; }
+.inks button[aria-checked="true"] { outline: 3px solid var(--ps-text); outline-offset: 2px; }
+.inks .take { font-size: var(--ps-text-sm); grid-column: span 2; }
+.count-row { align-items: center; display: flex; justify-content: space-between; min-height: 48px; padding: 0 12px; }
+
+@media (min-width: 960px) {
+  .ps-container.ps-panes { --ps-pane-1: 720px; }
+  .side { padding-top: 44px; }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "water-sort",
+  "private": true,
+  "description": "Pour the colors until each has a tube to itself: see the shortest way, put in a puzzle from another game, or watch it sort them.",
+  "scripts": {
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
+  },
+  "devDependencies": {
+    "playset": "^1.3.0"
+  }
+}
