@@ -21,6 +21,6 @@ It knows only tubes that hold four, with every color showing. Games that hide co
 
 ## Built with
 
-[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the help window and the light / dark / system switch. Its utils plugin saves the game. Both load from jsDelivr, and the switch for how fast it pours comes from [Hatchlings](https://github.com/bracketdash/hatchlings). The rest of the folder is the page, `app.js` (the page's code and the drawing), `water.js` (the rules, new puzzles and the solver), `autoplay.js` (the Auto button) and `styles.css`. Open `index.html` straight from disk, or see it live.
+[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the Auto button, the help window and the light / dark / system switch. Its utils plugin saves the game. Both load from jsDelivr, and the switch for how fast it pours comes from [Hatchlings](https://github.com/bracketdash/hatchlings). The rest of the folder is the page, `app.js` (the page's code and the drawing), `water.js` (the rules, new puzzles and the solver) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
 Tests: `npm install`, then `npm test`. `tests/water.test.js` checks the rules, that every new puzzle is solved, and the fewest pours against a search that tries everything. `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one, so nobody's browser mixes the new page with an old file it had saved.

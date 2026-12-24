@@ -20,9 +20,6 @@
 .tube:focus-visible { outline: 3px solid #ffd34d; outline-offset: -2px; }
 
 #best { min-width: 170px; }
-.autoplay { align-items: center; display: inline-flex; gap: 6px; }
-.autoplay svg { fill: currentColor; height: 16px; width: 16px; }
-.autoplay[aria-pressed="false"] .stop, .autoplay[aria-pressed="true"] .go { display: none; }
 #tools { flex-wrap: nowrap; }
 #tools > button { white-space: nowrap; }
 #colors { margin: var(--ps-space-3) 0; }

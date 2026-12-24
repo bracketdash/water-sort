@@ -65,42 +65,50 @@
     const time = still() ? 0 : (520 + n * 130) / rate();
     flight = time ? { before, from, to, n, at: performance.now(), time } : null;
     render();
-    if (W.solved(game.tubes)) {
-      auto.stop();
-      if (again) nextPuzzle(time + 2200);
-    }
+    if (W.solved(game.tubes) && again && !auto.on) { ready = performance.now() + time + 100; auto.start(); } // Auto starts the next one
     return time;
   }
   const best = () => (path && path.length ? pour(...path[0], path.slice(1)) : 0);
 
-  let next = 0;
-  function nextPuzzle(ms) {
-    clearTimeout(next);
-    next = setTimeout(() => {
-      if (document.querySelector("dialog[open]")) return nextPuzzle(500);
-      start(W.make(colors));
-      next = setTimeout(auto.start, 700);
-    }, ms);
-  }
-  const auto = Autoplay($("auto"), {
+  let ready = 0; // when the pour is over, or there's been time to see a new puzzle, and Auto may go on
+  const nextPuzzle = () => { begin(W.make(colors)); ready = performance.now() + 700; };
+  const auto = Playset.autoplay($("auto"), {
     rate,
     step() {
+      const left = ready - performance.now();
+      if (left > 0) return left * rate();
       if (editing || W.solved(game.tubes)) return undefined;
       if (search) return 60;
       if (!path || !path.length) return undefined;
       return best() * rate() + 70;
     },
+    again: () => again && !editing && W.solved(game.tubes),
+    restart: nextPuzzle,
+    pause: 2200,
     onChange(on) {
-      clearTimeout(next);
-      if (on && W.solved(game.tubes)) return nextPuzzle(0);
+      if (on && W.solved(game.tubes)) {
+        if (performance.now() >= ready) nextPuzzle();
+        return;
+      }
       picked = -1;
       render();
     },
   });
 
+  /** A puzzle of the player's choosing. */
   function start(tubes) {
-    clearTimeout(next);
     auto.stop();
+    begin(tubes);
+  }
+  /** A new one, that Auto carries on with if it's on. */
+  function another() {
+    const on = auto.on;
+    auto.stop();
+    nextPuzzle();
+    if (on) auto.start();
+  }
+
+  function begin(tubes) {
     editing = flight = null;
     picked = -1;
     game = fresh(tubes);
@@ -368,7 +376,6 @@
   $("best").addEventListener("click", best);
   $("undo").addEventListener("click", () => {
     if (!history.canUndo()) return;
-    clearTimeout(next);
     auto.stop();
     game = history.undo();
     picked = -1;
@@ -378,12 +385,12 @@
     render();
   });
   $("restart").addEventListener("click", () => start(game.start));
-  $("new").addEventListener("click", () => { if (auto.on) nextPuzzle(0); else start(W.make(colors)); });
+  $("new").addEventListener("click", another);
   $("colors").addEventListener("click", (e) => {
     const b = e.target.closest("[data-colors]");
     if (!b) return;
     colors = +b.dataset.colors;
-    if (auto.on) nextPuzzle(0); else start(W.make(colors));
+    another();
   });
   $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
   $("letters").addEventListener("change", (e) => { letters = e.target.checked; save(); redraw(); });
@@ -391,7 +398,6 @@
   // Putting in a puzzle from somewhere else.
   $("inks").innerHTML = [...W.COLORS].map((c) => `<button type="button" role="radio" data-ink="${c}" aria-label="${INK[c][0]}" style="--ink: ${INK[c][1]}"></button>`).join("") + '<button type="button" role="radio" data-ink="" class="take">Take out</button>';
   $("enter").addEventListener("click", () => {
-    clearTimeout(next);
     auto.stop();
     picked = -1;
     flight = null;
