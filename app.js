@@ -24,11 +24,12 @@
   let game = normalize(saved.game) || fresh(W.make(colors));
   let history = Playset.store.history(300, saved.history, normalize);
   let again = saved.again === true, letters = saved.letters === true;
+  let hints = saved.hints !== false; // show the best pour
   let picked = -1;      // the tube that's been picked up
   let editing = null;   // { tubes, ink }: a puzzle being put in, and the color to add ("" takes one out)
   let path = null, shortest = false, stuck = "", search = null, thinking = 0;
 
-  const save = () => Playset.store.write(STORAGE_KEY, { game, colors, again, letters, history: history.list }, { shrink: () => history.halve() });
+  const save = () => Playset.store.write(STORAGE_KEY, { game, colors, again, letters, hints, history: history.list }, { shrink: () => history.halve() });
 
   /** Look for the shortest way first, and for any way at all if that takes too long. */
   function think() {
@@ -253,7 +254,7 @@
     const now = performance.now();
     if (flight && now - flight.at >= flight.time) flight = null;
     const f = flight, p = f ? (now - f.at) / f.time : 1;
-    const mark = !editing && !auto.on && !f && picked < 0 && path && path[0];
+    const mark = hints && !editing && !auto.on && !f && picked < 0 && path && path[0];
     const poured = f ? Math.max(0, Math.min(1, (p - 0.32) / 0.42)) : 1;
     tubes.forEach((tube, k) => {
       if (f && k === f.from) return;
@@ -333,17 +334,20 @@
     const left = path ? path.length : 0, count = (n) => `${n} ${n === 1 ? "pour" : "pours"}`;
     $("status").textContent = over ? `Sorted in ${count(game.pours)}!` : game.pours ? count(game.pours) : "Sort the colors";
     $("hint").textContent = over ? "Every color has a tube to itself."
+      : !hints && !auto.on ? "Tap a tube, then the one to pour it into."
       : stuck === "no" ? "There's no way to finish from here. Undo to go back."
         : stuck ? "I can't find a way to finish from here. Try Undo."
           : !path ? "Working it out…"
             : shortest ? `${left === 1 ? "One more pour" : `${left} ${game.pours ? "more " : ""}pours`} will do it, and no fewer.` : `It can be done in ${left} ${game.pours ? "more" : "pours"}.`;
     const move = path && path[0];
     $("best").textContent = over ? "Done" : move ? `Pour ${move[0] + 1} into ${move[1] + 1}` : stuck ? "No way found" : "Thinking…";
+    $("best").hidden = !hints;
     $("best").disabled = !move || auto.on;
     $("undo").disabled = !history.canUndo();
     $("restart").disabled = !game.pours;
     $("again").checked = again;
     $("letters").checked = letters;
+    $("hints").checked = hints;
     document.querySelectorAll("#colors [data-colors]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.colors === colors)));
     redraw();
   }
@@ -394,6 +398,7 @@
   });
   $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
   $("letters").addEventListener("change", (e) => { letters = e.target.checked; save(); redraw(); });
+  $("hints").addEventListener("change", (e) => { hints = e.target.checked; save(); render(); });
 
   // Putting in a puzzle from somewhere else.
   $("inks").innerHTML = [...W.COLORS].map((c) => `<button type="button" role="radio" data-ink="${c}" aria-label="${INK[c][0]}" style="--ink: ${INK[c][1]}"></button>`).join("") + '<button type="button" role="radio" data-ink="" class="take">Take out</button>';

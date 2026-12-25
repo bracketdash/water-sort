@@ -4,7 +4,7 @@ Pour the colors until each has a tube to itself. The page shows the best pour an
 
 1. Go here: https://bracketdash.github.io/water-sort/
 2. Tap **Auto** and watch, or tap a tube to pick it up and then the one to pour it into.
-3. The dashed outlines and the blue button show the best pour. The line under the tubes says how many more it takes. If you've poured yourself into a corner, it says so, and Undo takes you back.
+3. The dashed outlines and the blue button show the best pour. The line under the tubes says how many more it takes. If you've poured yourself into a corner, it says so, and Undo takes you back. Turn off **Show hints** to work it out yourself.
 4. Pick from 4 to 12 colors for a new puzzle. Turn on **Start another once it's sorted** to keep Auto going.
 5. Stuck on a puzzle in another game? **Enter your own** takes it: pick a color, then tap a tube to fill it from the bottom up. Change how many tubes there are if yours has more or fewer empty ones.
 6. **Letters on the colors** helps if some of them look alike to you.
